@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>APEX PAY & STUDIO — Международные оплаты ИИ, Stars и разработка Mini Apps</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090D;
+      --surface: #0E1219;
+      --surface-2: #141A24;
+      --surface-3: #1B2330;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F3F5F8;
+      --muted: #8B95A7;
+      --accent: #E5C17B;
+      --accent-ink: #0A0C10;
+      --emerald: #22C55E;
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 16px 104px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #1E2636, #0D1118);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 1px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    .cur-switch {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .cur-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .cur-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      background: radial-gradient(120% 130% at 100% 0%, rgba(229, 193, 123, 0.13) 0%, rgba(14, 18, 25, 0.96) 62%), var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .hero-h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+      text-wrap: pretty;
+    }
+
+    .hero-desc {
+      font-size: 13px;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .trust-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    .trust-stat {
+      text-align: left;
+    }
+
+    .trust-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .trust-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Segmented Tabs */
+    .seg-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .seg-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .seg-tab.active {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .panel {
+      display: none;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .section-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Service Grid */
+    .svc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .svc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 96px;
+      text-align: left;
+    }
+
+    .svc-card.selected {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(229, 193, 123, 0.10), rgba(14, 18, 25, 0.95));
+    }
+
+    .svc-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .svc-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .svc-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .svc-price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    .svc-orig {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Calculator Box */
+    .calc-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0 12px;
+      margin-bottom: 12px;
+    }
+
+    .input-row:focus-within {
+      border-color: var(--accent);
+    }
+
+    .input-prefix {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      margin-right: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      padding: 12px 0;
+      outline: none;
+    }
+
+    .summary-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .sum-left {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sum-left strong {
+      display: block;
+      color: var(--text);
+      font-size: 13.5px;
+      margin-top: 2px;
+    }
+
+    .sum-total {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.985);
+    }
+
+    .secondary-link {
+      display: block;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      margin-top: 10px;
+      padding: 6px;
+    }
+
+    .steps-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 11px;
+      padding: 8px 0;
+    }
+
+    .step-item + .step-item {
+      border-top: 1px solid var(--border);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-3);
+      color: var(--accent);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .step-text strong {
+      color: var(--text);
+    }
+
+    /* B2B Demo Simulator */
+    .demo-switcher {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .demo-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .demo-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(229, 193, 123, 0.09);
+    }
+
+    .phone-frame {
+      background: #0A0D14;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .phone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phone-store-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .phone-badge {
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ADE80;
+      font-weight: 600;
+    }
+
+    .demo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .demo-item-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .demo-item-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .demo-add-btn {
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .demo-add-btn.added {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .demo-cart-bar {
+      margin-top: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+
+    .tariff-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.16s ease;
+    }
+
+    .tariff-card.selected {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(229, 193, 123, 0.08), rgba(14, 18, 25, 0.96));
+    }
+
+    .tariff-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .tariff-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .tariff-price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .tariff-list {
+      font-size: 12px;
+      color: var(--muted);
+      list-style: none;
+    }
+
+    .tariff-list li {
+      padding: 3px 0;
+    }
+
+    /* Toast Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 999;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .modal-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-wrap: pretty;
+    }
+
+    .order-code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 11px;
+      font-size: 12.5px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E5C17B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">APEX PAY &amp; STUDIO</div>
+          <div class="brand-sub"><span class="live-dot"></span> Visa Corporate · Онлайн</div>
+        </div>
+      </div>
+
+      <div class="cur-switch" role="group" aria-label="Валюта">
+        <button class="cur-btn active" data-cur="USDT" onclick="setCurrency('USDT')">USDT</button>
+        <button class="cur-btn" data-cur="TJS" onclick="setCurrency('TJS')">TJS</button>
+        <button class="cur-btn" data-cur="RUB" onclick="setCurrency('RUB')">RUB</button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero-card">
+      <div class="hero-eyebrow">МЕЖДУНАРОДНЫЙ ПЛАТЁЖНЫЙ ДЕСК И B2B-РАЗРАБОТКА</div>
+      <h1 class="hero-h1">Оплата зарубежных ИИ, Telegram Stars и запуск Mini App под ключ</h1>
+      <p class="hero-desc">Прямая оплата инвойсов Stripe и зарубежных сервисов с международной карты Visa без входа в ваш аккаунт, плюс разработка продающих Telegram Mini Apps за 24 часа.</p>
+      <div class="trust-row">
+        <div class="trust-stat">
+          <div class="trust-val">3–5 мин</div>
+          <div class="trust-lbl">Оплата по ссылке</div>
+        </div>
+        <div class="trust-stat">
+          <div class="trust-val">Без входа</div>
+          <div class="trust-lbl">Прямой чек Stripe</div>
+        </div>
+        <div class="trust-stat">
+          <div class="trust-val">24 часа</div>
+          <div class="trust-lbl">Сборка Mini App</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Segmented Navigation -->
+    <nav class="seg-nav">
+      <button class="seg-tab active" data-tab="pay" onclick="switchTab('pay')">Оплата ИИ</button>
+      <button class="seg-tab" data-tab="stars" onclick="switchTab('stars')">Stars &amp; Prem</button>
+      <button class="seg-tab" data-tab="b2b" onclick="switchTab('b2b')">Mini App Бизнесу</button>
+    </nav>
+
+    <!-- TAB 1: AI & STRIPE PAY -->
+    <section id="panel-pay" class="panel active">
+      <div class="section-head">
+        <div class="section-title">Популярные подписки</div>
+        <div class="section-hint">Выберите сервис или введите чек</div>
+      </div>
+
+      <div class="svc-grid" id="aiGrid"></div>
+
+      <div class="calc-box">
+        <label class="field-label" for="customUsdInput">Точный расчёт любого зарубежного счёта ($5 – $500)</label>
+        <div class="input-row">
+          <span class="input-prefix">USD $</span>
+          <input id="customUsdInput" class="text-input" type="number" min="5" max="1000" step="1" value="20" oninput="onCustomUsdInput()" />
+        </div>
+
+        <label class="field-label" for="payNoteInput">Название сервиса или ссылка на оплату (необязательно)</label>
+        <div class="input-row">
+          <input id="payNoteInput" class="text-input" type="text" placeholder="Например: ChatGPT Plus по ссылке checkout.stripe.com" />
+        </div>
+
+        <div class="summary-bar">
+          <div class="sum-left">
+            К оплате под ключ:
+            <strong id="paySelectedLabel">ChatGPT Plus ($20)</strong>
+          </div>
+          <div class="sum-total" id="payTotalDisplay">28 USDT</div>
+        </div>
+
+        <button class="primary-btn" onclick="submitPayOrder()">Оформить оплату за 3 минуты</button>
+      </div>
+
+      <div class="steps-card">
+        <div class="section-title" style="margin-bottom: 8px; font-size: 12.5px;">Как проходит безопасная оплата</div>
+        <div class="step-item">
+          <div class="step-num">01</div>
+          <div class="step-text"><strong>Без передачи пароля.</strong> Вы копируете платёжную ссылку <code>checkout.stripe.com</code> со страницы оплаты вашего сервиса.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">02</div>
+          <div class="step-text"><strong>Фиксация заявки в боте.</strong> Оператор подтверждает реквизиты приёма (USDT / TJS / перевод через кошелёк).</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">03</div>
+          <div class="step-text"><strong>Мгновенное списание с Visa.</strong> Сразу после поступления средств мы закрываем ваш долларовый счёт и присылаем квитанцию.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TELEGRAM STARS & PREMIUM -->
+    <section id="panel-stars" class="panel">
+      <div class="section-head">
+        <div class="section-title">Telegram Stars &amp; Premium</div>
+        <div class="section-hint">Выдача по @username за 2 минуты</div>
+      </div>
+
+      <div class="svc-grid" id="starsGrid"></div>
+
+      <div class="calc-box">
+        <label class="field-label" for="tgReceiverInput">Кому начислить (@username в Telegram)</label>
+        <div class="input-row">
+          <span class="input-prefix">@</span>
+          <input id="tgReceiverInput" class="text-input" type="text" placeholder="username получателя" />
+        </div>
+
+        <div class="summary-bar">
+          <div class="sum-left">
+            Выбранный пакет:
+            <strong id="starsSelectedLabel">1 000 Telegram Stars</strong>
+          </div>
+          <div class="sum-total" id="starsTotalDisplay">19 USDT</div>
+        </div>
+
+        <button class="primary-btn" onclick="submitStarsOrder()">Заказать Stars / Premium</button>
+      </div>
+
+      <div class="steps-card">
+        <div class="step-item">
+          <div class="step-num">01</div>
+          <div class="step-text"><strong>Без наценки App Store и Google Play (+30%).</strong> Прямая отправка через официальный шлюз Fragment сразу на указанный @username.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">02</div>
+          <div class="step-text"><strong>Подходит для подарков и оплаты ботов.</strong> Звёзды мгновенно зачисляются на баланс аккаунта без входа и кодов подтверждения.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: B2B MINI APP STUDIO -->
+    <section id="panel-b2b" class="panel">
+      <div class="section-head">
+        <div class="section-title">Живое демо для вашего бизнеса</div>
+        <div class="section-hint">Нажмите и протестируйте</div>
+      </div>
+
+      <div class="demo-switcher">
+        <button class="demo-pill active" data-demo="tech" onclick="switchDemo('tech')">01 · Магазин техники</button>
+        <button class="demo-pill" data-demo="food" onclick="switchDemo('food')">02 · Доставка и Кофе</button>
+        <button class="demo-pill" data-demo="barber" onclick="switchDemo('barber')">03 · Запись и Услуги</button>
+      </div>
+
+      <!-- Interactive Simulator -->
+      <div class="phone-frame">
+        <div class="phone-header">
+          <div>
+            <div class="phone-store-name" id="demoStoreTitle">ISTORE FLAGSHIP · ВИТРИНА</div>
+            <div style="font-size:11px; color:var(--muted);" id="demoStoreSub">Пример приложения внутри Telegram</div>
+          </div>
+          <span class="phone-badge">0% комиссия</span>
+        </div>
+
+        <div id="demoItemsBox"></div>
+
+        <div class="demo-cart-bar">
+          <div>
+            <span style="color:var(--muted);">Корзина клиента:</span>
+            <strong id="demoCartSummary" style="margin-left:4px;">1 поз.</strong>
+          </div>
+          <strong id="demoCartTotal" style="color:var(--accent); font-family:'Space Grotesk',sans-serif;">1 190 USDT</strong>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div class="section-title">Тарифы разработки под ключ</div>
+        <div class="section-hint">0 $ в месяц за сервер</div>
+      </div>
+
+      <div id="b2bTariffsBox"></div>
+
+      <div class="calc-box" style="margin-top: 12px;">
+        <label class="field-label" for="b2bBizInput">Ваша ниша / название магазина или ссылка на Instagram</label>
+        <div class="input-row">
+          <input id="b2bBizInput" class="text-input" type="text" placeholder="Например: Кофейня / Магазин электроники в Худжанде" />
+        </div>
+
+        <div class="summary-bar">
+          <div class="sum-left">
+            Тариф (предоплата 50%):
+            <strong id="b2bSelectedLabel">БИЗНЕС ПОД КЛЮЧ</strong>
+          </div>
+          <div class="sum-total" id="b2bTotalDisplay">350 USDT</div>
+        </div>
+
+        <button class="primary-btn" onclick="submitB2BOrder()">Заказать такой Mini App за 24 часа</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Confirmation Sheet -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-sheet">
+      <div class="modal-title">Заявка сформирована</div>
+      <div class="modal-sub">Нажмите кнопку ниже, чтобы мгновенно открыть заявку в Telegram-боте или написать напрямую оператору.</div>
+      <div class="order-code-box" id="modalOrderDetails"></div>
+      <button class="primary-btn" id="modalBotBtn">Открыть заявку в Telegram-боте</button>
+      <a class="secondary-link" id="modalDirectLink" href="#" target="_blank" rel="noopener">Или написать напрямую оператору @Desss4116</a>
+      <button class="close-btn" onclick="closeModal()">Закрыть окно</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const BOT_USERNAME = "kod_neiro_post_bot";
+    const OPERATOR_USERNAME = "Desss4116";
+
+    const RATES = {
+      USDT: { mult: 1, sym: "USDT", round: 1 },
+      TJS:  { mult: 9.3, sym: "TJS", round: 5 },
+      RUB:  { mult: 99.5, sym: "₽", round: 10 }
+    };
+
+    let currentCur = "USDT";
+
+    const AI_SERVICES = [
+      { id: "chatgpt", tag: "OpenAI", name: "ChatGPT Plus", origUsd: 20, retailUsdt: 28 },
+      { id: "claude", tag: "Anthropic", name: "Claude Pro", origUsd: 20, retailUsdt: 28 },
+      { id: "cursor", tag: "AI Code IDE", name: "Cursor Pro", origUsd: 20, retailUsdt: 28 },
+      { id: "midjourney", tag: "Design AI", name: "Midjourney Std", origUsd: 30, retailUsdt: 41 },
+      { id: "perplexity", tag: "AI Search", name: "Perplexity Pro", origUsd: 20, retailUsdt: 28 },
+      { id: "stripe_any", tag: "Любой счёт", name: "Свой чек Stripe", origUsd: 50, retailUsdt: 69 }
+    ];
+
+    const STARS_PACKAGES = [
+      { id: "s500", tag: "Мгновенно", name: "500 Stars", note: "По @username", retailUsdt: 10 },
+      { id: "s1000", tag: "Хит выбора", name: "1 000 Stars", note: "По @username", retailUsdt: 19 },
+      { id: "s2500", tag: "Выгодно", name: "2 500 Stars", note: "По @username", retailUsdt: 46 },
+      { id: "s5000", tag: "Оптовый пакет", name: "5 000 Stars", note: "По @username", retailUsdt: 89 },
+      { id: "p3m", tag: "Подписка", name: "Premium · 3 мес", note: "Подарок на аккаунт", retailUsdt: 16 },
+      { id: "p12m", tag: "Максимальная выгода", name: "Premium · 12 мес", note: "Подарок на аккаунт", retailUsdt: 38 }
+    ];
+
+    const B2B_DEMOS = {
+      tech: {
+        title: "ISTORE FLAGSHIP · ВИТРИНА",
+        sub: "Каталог электроники с корзиной и бронью в 1 тап",
+        items: [
+          { id: "t1", name: "iPhone 16 Pro · 256 GB Natural", sub: "В наличии · Гарантия 1 год", usdt: 1190, added: true },
+          { id: "t2", name: "AirPods Pro 2 · USB-C MagSafe", sub: "Оригинал · Доставка за 60 мин", usdt: 245, added: false },
+          { id: "t3", name: "Dyson Airwrap Complete Long", sub: "Рассрочка / Оплата картой", usdt: 560, added: false }
+        ]
+      },
+      food: {
+        title: "URBAN GASTRO · ДОСТАВКА",
+        sub: "Собственные заказы без 25% комиссии агрегаторов",
+        items: [
+          { id: "f1", name: "Сет «Филадельфия Премиум» (32 шт)", sub: "Лосось охлаждённый · 920 г", usdt: 24, added: true },
+          { id: "f2", name: "Том Ям с тигровой креветкой", sub: "Подаётся с жасминовым рисом", usdt: 9, added: true },
+          { id: "f3", name: "Айс Матча Латте на кокосовом", sub: "400 мл · Без сахара", usdt: 4, added: false }
+        ]
+      },
+      barber: {
+        title: "BLADE CLUB · ОНЛАЙН-ЗАПИСЬ",
+        sub: "Выбор мастера и свободного времени 24/7",
+        items: [
+          { id: "b1", name: "Мужская стрижка + укладка (Топ-мастер)", sub: "Свободный слот сегодня: 18:30", usdt: 15, added: true },
+          { id: "b2", name: "Моделирование бороды королевским паром", sub: "Длительность: 40 минут", usdt: 10, added: false },
+          { id: "b3", name: "VIP-комплекс «Отец + Сын»", sub: "Скидка 15% при записи через бота", usdt: 22, added: false }
+        ]
+      }
+    };
+
+    const B2B_TARIFFS = [
+      {
+        id: "b2b_start",
+        name: "СТАРТ · ВИТРИНА / ЗАПИСЬ",
+        usdt: 200,
+        features: [
+          "· Каталог до 30 товаров или услуг с фото и ценами",
+          "· Корзина и мгновенный приём заявок прямо в ваш Telegram",
+          "· Бесплатный облачный хостинг навсегда (0 TJS в месяц)",
+          "· Запуск за 24 часа · Предоплата 50%"
+        ]
+      },
+      {
+        id: "b2b_pro",
+        name: "БИЗНЕС ПОД КЛЮЧ · PRO",
+        usdt: 350,
+        features: [
+          "· Индивидуальный премиум-дизайн под ваш фирменный стиль",
+          "· Мультивалюта (Сомони / USD / Рубли) + приём оплат и Stars",
+          "· QR-меню для кассы и столов + прямая ссылка для Instagram био",
+          "· Запуск за 24 часа · Предоплата 50%"
+        ]
+      }
+    ];
+
+    let selectedAi = AI_SERVICES[0];
+    let customMode = false;
+    let selectedStars = STARS_PACKAGES[1];
+    let currentDemoKey = "tech";
+    let selectedTariff = B2B_TARIFFS[1];
+
+    function fmtMoney(usdtAmount) {
+      const cfg = RATES[currentCur];
+      const raw = usdtAmount * cfg.mult;
+      let val = Math.ceil(raw / cfg.round) * cfg.round;
+      if (currentCur === "USDT") val = Math.ceil(raw);
+      return val.toLocaleString("ru-RU") + " " + cfg.sym;
+    }
+
+    function calcRetailUsdt(origUsd) {
+      const fee = Math.max(7, Math.ceil(origUsd * 0.38));
+      return origUsd + fee;
+    }
+
+    function setCurrency(cur) {
+      currentCur = cur;
+      document.querySelectorAll(".cur-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.cur === cur);
+      });
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".seg-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.querySelectorAll(".panel").forEach(p => {
+        p.classList.toggle("active", p.id === "panel-" + tab);
+      });
+    }
+
+    function selectAiService(id) {
+      const found = AI_SERVICES.find(s => s.id === id);
+      if (!found) return;
+      selectedAi = found;
+      customMode = false;
+      document.getElementById("customUsdInput").value = found.origUsd;
+      renderAiPanel();
+    }
+
+    function onCustomUsdInput() {
+      customMode = true;
+      renderAiPanel();
+    }
+
+    function renderAiPanel() {
+      const grid = document.getElementById("aiGrid");
+      grid.innerHTML = AI_SERVICES.map(s => `
+        <button type="button" class="svc-card ${(!customMode && selectedAi.id === s.id) ? 'selected' : ''}" onclick="selectAiService('${s.id}')">
+          <div>
+            <div class="svc-tag">${s.tag}</div>
+            <div class="svc-name">${s.name}</div>
+          </div>
+          <div class="svc-price-row">
+            <span class="svc-price">${fmtMoney(s.retailUsdt)}</span>
+            <span class="svc-orig">счёт $${s.origUsd}</span>
+          </div>
+        </button>
+      `).join("");
+
+      const rawInput = parseFloat(document.getElementById("customUsdInput").value) || 20;
+      const clampedUsd = Math.max(5, Math.min(1000, Math.round(rawInput)));
+      const retailUsdt = customMode ? calcRetailUsdt(clampedUsd) : selectedAi.retailUsdt;
+      const title = customMode ? `Зарубежный счёт ($${clampedUsd})` : `${selectedAi.name} ($${selectedAi.origUsd})`;
+
+      document.getElementById("paySelectedLabel").textContent = title;
+      document.getElementById("payTotalDisplay").textContent = fmtMoney(retailUsdt);
+    }
+
+    function selectStarsPkg(id) {
+      const found = STARS_PACKAGES.find(p => p.id === id);
+      if (!found) return;
+      selectedStars = found;
+      renderStarsPanel();
+    }
+
+    function renderStarsPanel() {
+      const grid = document.getElementById("starsGrid");
+      grid.innerHTML = STARS_PACKAGES.map(p => `
+        <button type="button" class="svc-card ${selectedStars.id === p.id ? 'selected' : ''}" onclick="selectStarsPkg('${p.id}')">
+          <div>
+            <div class="svc-tag">${p.tag}</div>
+            <div class="svc-name">${p.name}</div>
+          </div>
+          <div class="svc-price-row">
+            <span class="svc-price">${fmtMoney(p.retailUsdt)}</span>
+            <span class="svc-orig">${p.note}</span>
+          </div>
+        </button>
+      `).join("");
+
+      document.getElementById("starsSelectedLabel").textContent = selectedStars.name;
+      document.getElementById("starsTotalDisplay").textContent = fmtMoney(selectedStars.retailUsdt);
+    }
+
+    function switchDemo(key) {
+      currentDemoKey = key;
+      document.querySelectorAll(".demo-pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.demo === key);
+      });
+      renderB2BPanel();
+    }
+
+    function toggleDemoItem(itemId) {
+      const demo = B2B_DEMOS[currentDemoKey];
+      const it = demo.items.find(x => x.id === itemId);
+      if (it) it.added = !it.added;
+      renderB2BPanel();
+    }
+
+    function selectTariff(id) {
+      const t = B2B_TARIFFS.find(x => x.id === id);
+      if (t) selectedTariff = t;
+      renderB2BPanel();
+    }
+
+    function renderB2BPanel() {
+      const demo = B2B_DEMOS[currentDemoKey];
+      document.getElementById("demoStoreTitle").textContent = demo.title;
+      document.getElementById("demoStoreSub").textContent = demo.sub;
+
+      document.getElementById("demoItemsBox").innerHTML = demo.items.map(it => `
+        <div class="demo-item">
+          <div>
+            <div class="demo-item-title">${it.name}</div>
+            <div class="demo-item-sub">${it.sub} · <strong style="color:var(--text);">${fmtMoney(it.usdt)}</strong></div>
+          </div>
+          <button type="button" class="demo-add-btn ${it.added ? 'added' : ''}" onclick="toggleDemoItem('${it.id}')">
+            ${it.added ? 'В корзине' : '+ Добавить'}
+          </button>
+        </div>
+      `).join("");
+
+      const activeItems = demo.items.filter(x => x.added);
+      const sumUsdt = activeItems.reduce((acc, x) => acc + x.usdt, 0);
+      document.getElementById("demoCartSummary").textContent = activeItems.length + " поз.";
+      document.getElementById("demoCartTotal").textContent = fmtMoney(sumUsdt);
+
+      document.getElementById("b2bTariffsBox").innerHTML = B2B_TARIFFS.map(t => `
+        <div class="tariff-card ${selectedTariff.id === t.id ? 'selected' : ''}" onclick="selectTariff('${t.id}')">
+          <div class="tariff-top">
+            <div class="tariff-name">${t.name}</div>
+            <div class="tariff-price">${fmtMoney(t.usdt)}</div>
+          </div>
+          <ul class="tariff-list">
+            ${t.features.map(f => `<li>${f}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+
+      document.getElementById("b2bSelectedLabel").textContent = selectedTariff.name;
+      document.getElementById("b2bTotalDisplay").textContent = fmtMoney(selectedTariff.usdt);
+    }
+
+    function renderAll() {
+      renderAiPanel();
+      renderStarsPanel();
+      renderB2BPanel();
+    }
+
+    function encodeStartToken(prefix, codeStr) {
+      const clean = codeStr.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+      return `${prefix}_${clean}`;
+    }
+
+    function openCheckoutModal(summaryText, startParam, directMsg) {
+      const botUrl = `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(startParam)}`;
+      const opUrl = `https://t.me/${OPERATOR_USERNAME}?text=${encodeURIComponent(directMsg)}`;
+
+      document.getElementById("modalOrderDetails").innerHTML = summaryText;
+      document.getElementById("modalDirectLink").href = opUrl;
+
+      const btn = document.getElementById("modalBotBtn");
+      btn.onclick = function () {
+        if (tg && tg.openTelegramLink) {
+          tg.openTelegramLink(botUrl);
+        } else {
+          window.open(botUrl, "_blank");
+        }
+      };
+
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("confirmModal").classList.remove("open");
+    }
+
+    function submitPayOrder() {
+      const rawInput = parseFloat(document.getElementById("customUsdInput").value) || 20;
+      const origUsd = customMode ? Math.max(5, Math.min(1000, Math.round(rawInput))) : selectedAi.origUsd;
+      const retailUsdt = customMode ? calcRetailUsdt(origUsd) : selectedAi.retailUsdt;
+      const svcCode = customMode ? "stripe" : selectedAi.id;
+      const svcTitle = customMode ? `Счёт Stripe $${origUsd}` : `${selectedAi.name} ($${origUsd})`;
+      const note = (document.getElementById("payNoteInput").value || "").trim();
+      const priceLabel = fmtMoney(retailUsdt);
+
+      const startParam = encodeStartToken("pay", `${svcCode}-${origUsd}-${retailUsdt}-${currentCur}`);
+      const directMsg = `Здравствуйте! Хочу оплатить ${svcTitle}. Сумма к оплате: ${priceLabel} (${retailUsdt} USDT). ${note ? 'Комментарий: ' + note : ''}`;
+
+      openCheckoutModal(
+        `<strong>Услуга:</strong> ${svcTitle}<br><strong>К оплате:</strong> ${priceLabel}<br><span style="color:var(--muted);">Оплата проводится с корпоративной карты Visa за 3–5 минут после подтверждения.</span>`,
+        startParam,
+        directMsg
+      );
+    }
+
+    function submitStarsOrder() {
+      const recv = (document.getElementById("tgReceiverInput").value || "").trim().replace(/^@/, "");
+      const priceLabel = fmtMoney(selectedStars.retailUsdt);
+      const cleanUser = recv ? recv.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24) : "self";
+      const startParam = encodeStartToken("str", `${selectedStars.id}-${selectedStars.retailUsdt}-${cleanUser}`);
+      const directMsg = `Здравствуйте! Заказ пакета ${selectedStars.name} (${priceLabel}) для получателя @${recv || 'укажу_в_чате'}.`;
+
+      openCheckoutModal(
+        `<strong>Пакет:</strong> ${selectedStars.name}<br><strong>Получатель:</strong> ${recv ? '@' + recv : 'уточняется в чате'}<br><strong>К оплате:</strong> ${priceLabel}`,
+        startParam,
+        directMsg
+      );
+    }
+
+    function submitB2BOrder() {
+      const niche = (document.getElementById("b2bBizInput").value || "").trim();
+      const priceLabel = fmtMoney(selectedTariff.usdt);
+      const prepayLabel = fmtMoney(Math.ceil(selectedTariff.usdt / 2));
+      const startParam = encodeStartToken("b2b", `${selectedTariff.id}-${selectedTariff.usdt}-${currentCur}`);
+      const directMsg = `Здравствуйте! Хочу заказать разработку Telegram Mini App (${selectedTariff.name}, стоимость ${priceLabel}, предоплата 50%: ${prepayLabel}). Проект: ${niche || 'расскажу в диалоге'}.`;
+
+      openCheckoutModal(
+        `<strong>Тариф:</strong> ${selectedTariff.name}<br><strong>Стоимость под ключ:</strong> ${priceLabel} (предоплата 50% — ${prepayLabel})<br><strong>Срок сдачи:</strong> 24 часа`,
+        startParam,
+        directMsg
+      );
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
